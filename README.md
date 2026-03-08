@@ -21,12 +21,11 @@ Technologies:
 - Signal processing
 - embedded electronics
 
-### Machine Learning for Biological Neural Networks
-
-Used convolutional neural networks to analyze and predict
-biological neural network behavior.
+### Ramulator: Memory Collision Visualizer
+High-performance GUI system developed to monitor RAM data distribution and visualize memory access patterns in real-time.
 
 Technologies:
-- Python
-- TensorFlow
-- deep learning
+- C++/ImGui
+- Memory Profiling
+- Real-time Data Visualization
+- Concurrent Systems
