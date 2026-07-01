@@ -39,7 +39,6 @@ firmware/u5/         U5 application sources and Cube configuration
 firmware/n6/         N6 application/FSBL sources and Cube configuration
 results/             Final model, board-validation and live-demo evidence
 docs/                Technical project documentation and measured results
-presentation/        Final presentation and speech PDF
 environment/docker/  Reproducible TensorFlow/Jupyter environment
 ```
 
@@ -154,7 +153,7 @@ The board-validation files contain tested sample counts, accuracy, confusion mat
 
 ## Energy-estimation caveat
 
-Power was not measured with a current probe or power analyzer. Any energy-per-inference values in the presentation are illustrative estimates using:
+Power was not measured with a current probe or power analyzer. Any reported energy-per-inference values are illustrative estimates using:
 
 ```text
 energy per inference = assumed active power x measured inference time
@@ -162,9 +161,6 @@ energy per inference = assumed active power x measured inference time
 
 Only inference times are directly measured. Exact board energy requires synchronized voltage/current measurements covering capture, preprocessing, inference and display.
 
-## Presentation
-
-The final slides are available at `presentation/Presentation_ML_on_MCU.pptx`.
 
 ## Tools and hardware
 
@@ -174,5 +170,3 @@ The final slides are available at `presentation/Presentation_ML_on_MCU.pptx`.
 - STM32N6 `NUCLEO-N657X0-Q`
 - X-NUCLEO-CCA02M2 microphone expansion board for N6 acquisition experiments
 - MAX7219 8x8x4 LED matrix for U5 demo output
-
-
