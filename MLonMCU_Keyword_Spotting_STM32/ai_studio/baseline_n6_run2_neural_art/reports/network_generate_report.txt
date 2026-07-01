@@ -1,0 +1,114 @@
+ST Edge AI Core v4.0.0-20500 359356bb0
+Created date          : 2026-04-30 16:30:15
+Parameters            : generate --model C:\Users\lucag\MLonMCU\Project\mcu\stm32u5\kws_u5_baseline_int8.tflite --valinput C:\Users\lucag\MLonMCU\Project\mcu\test_vectors\kws_test_inputs_int8.npy --mode target --st-neural-art custom@C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\profile-neural-art.json --name network --verbosity 1 --c-api st-ai --target stm32n6 --workspace C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\st_ai_ws --output C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\st_ai_output --memory-pool C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\mempools.json
+
+Model name - kws_u5_baseline_int8
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+m_id   layer (original)                    oshape                param/size       macc                     connected to 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+0      serving_default_input_10 ()         [b:1,h:49,w:10,c:1]                                                          
+       conv2d_0 (CONV_2D)                  [b:1,h:25,w:5,c:16]   160/208        18,016         serving_default_input_10 
+       nl_0_nl (CONV_2D)                   [b:1,h:25,w:5,c:16]                   2,000                         conv2d_0 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+1      conv2d_1 (DEPTHWISE_CONV_2D)        [b:1,h:25,w:5,c:16]   160/208        18,016                          nl_0_nl 
+       nl_1_nl (DEPTHWISE_CONV_2D)         [b:1,h:25,w:5,c:16]                   2,000                         conv2d_1 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+2      conv2d_2 (CONV_2D)                  [b:1,h:25,w:5,c:16]   272/320        32,016                          nl_1_nl 
+       nl_2_nl (CONV_2D)                   [b:1,h:25,w:5,c:16]                   2,000                         conv2d_2 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+3      conv2d_3 (DEPTHWISE_CONV_2D)        [b:1,h:25,w:5,c:16]   160/208        18,016                          nl_2_nl 
+       nl_3_nl (DEPTHWISE_CONV_2D)         [b:1,h:25,w:5,c:16]                   2,000                         conv2d_3 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+4      pool_4 (MAX_POOL_2D)                [b:1,h:13,w:5,c:16]                   2,080                          nl_3_nl 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+5      conv2d_5 (CONV_2D)                  [b:1,h:13,w:5,c:32]   544/640        33,312                           pool_4 
+       nl_5_nl (CONV_2D)                   [b:1,h:13,w:5,c:32]                   2,080                         conv2d_5 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+6      pool_6 (MEAN)                       [b:1,h:1,w:1,c:32]                    2,080                          nl_5_nl 
+       reshape_6_reshape (MEAN)            [b:1,c:32]                                                            pool_6 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+7      sequential_dense_MatMul ()          [b:12,c:32]           384/384                                                
+       sequential_dense_B..VariableOp ()   [b:12]                12/48                                                  
+       gemm_7 (FULLY_CONNECTED)            [b:1,c:12]                              396                reshape_6_reshape 
+                                                                                                sequential_dense_MatMul 
+                                                                                         sequential_dense_B..VariableOp 
+------ ----------------------------------- --------------------- ------------ -------- -------------------------------- 
+model: macc=134,012 weights=2,016 activations=-- io=--
+
+
+
+
+
+Compilation details
+------------------------------------------------------------------------------------
+Compiler version: 1.1.3-262
+Compiler arguments:  -i C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\st_ai_output\kws_u5_baseline_int8_OE_3_3_1.onnx --json-quant-file C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\st_ai_output\kws_u5_baseline_int8_OE_3_3_1_Q.json -g network.c --load-mdesc C:\ST\STEdgeAI\4.0\Utilities\configs\stm32n6.mdesc --load-mpool C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\memory_pool.mpool --load-cdesc C:\ST\STEdgeAI\4.0\Utilities\configs\cortex-m55.cdesc --save-mpool-file C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\st_ai_ws\neural_art__network\memory_pool.mpool --out-dir-prefix C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-2\.ai\st_ai_ws\neural_art__network/ --network-name network --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --enable-epoch-controller --output-info-file c_info.json --generate-stai
+====================================================================================
+
+Memory usage information  (input/output buffers are included in activations)
+------------------------------------------------------------------------------------
+	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM2    [0x34100000 - 0x34200000]:          0  B /      1.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM3    [0x34200000 - 0x34270000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM4    [0x34270000 - 0x342E0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM5    [0x342E0000 - 0x34350000]:      5.859 kB /    448.000 kB  (  1.31 % used) -- weights:          0  B (  0.00 % used)  activations:      5.859 kB (  1.31 % used)
+	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71000000 - 0x78000000]:      1.562 kB /    112.000 MB  (  0.00 % used) -- weights:      1.562 kB (  0.00 % used)  activations:          0  B (  0.00 % used)
+	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+---
+Total:                                             7.422 kB                                  -- weights:      1.562 kB                  activations:      5.859 kB                   
+====================================================================================
+
+
+Used memory ranges
+------------------------------------------------------------------------------------
+	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x342E1770
+	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x71000640
+====================================================================================
+
+Epochs details
+------------------------------------------------------------------------------------
+Total number of epochs                               7
+>> pure software (SW) epochs                         0
+>> hybrid epochs (using both software and hardware)  0
+>> pure hardware (HW or EC) epochs                   7  (implemented in 1 epoch controller blobs/meta epochs)
+---
++------------------+------+---------+
+| epoch ID         | Type | Details |
++------------------+------+---------+
+| epochs    2 -> 8 |  EC  |         |
++------------------+------+---------+
+==================================================================================== 
+ Requested memory size by section - "stm32n6npu" target
+ ------------------------------- ------- -------- ------ ------- 
+ module                             text   rodata   data     bss 
+ ------------------------------- ------- -------- ------ ------- 
+ EC Blobs                              2    7,040      0       0 
+ network.o                            68    1,530      0       0 
+ stai_network.o                        0        0      0       0 
+ NetworkRuntime1200_CM55_GCC.a         0        0      0       0 
+ lib (toolchain)*                      0        0      0       0 
+ ll atonn runtime                  3,096    4,304      0      13 
+ ------------------------------- ------- -------- ------ ------- 
+ RT total**                        3,166   12,874      0      13 
+ ------------------------------- ------- -------- ------ ------- 
+ weights                               0    1,600      0       0 
+ activations                           0        0      0   6,000 
+ io                                    0        0      0       0 
+ ------------------------------- ------- -------- ------ ------- 
+ TOTAL                             3,166   14,474      0   6,013 
+ ------------------------------- ------- -------- ------ ------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32n6npu" target
+  --------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)      % 
+  --------------------------------------------------
+  RT total         16,040   90.9%         13   0.2% 
+  --------------------------------------------------
+  TOTAL            17,640              6,013        
+  --------------------------------------------------
+  *  rt/total
+

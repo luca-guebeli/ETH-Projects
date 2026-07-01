@@ -1,0 +1,15 @@
+{
+  "args": {
+    "model": "C:\\Users\\lucag\\MLonMCU\\Project\\mcu\\stm32u5\\kws_u5_baseline_int8.tflite",
+    "valinput": "C:\\Users\\lucag\\MLonMCU\\Project\\mcu\\test_vectors\\kws_test_inputs_int8.npy",
+    "valoutput": "",
+    "mode": "target",
+    "name": "network",
+    "verbosity": 1,
+    "c-api": "st-ai",
+    "optimization": "balanced"
+  },
+  "mempools": [],
+  "automaticMempools": true,
+  "automaticFlash": true
+}

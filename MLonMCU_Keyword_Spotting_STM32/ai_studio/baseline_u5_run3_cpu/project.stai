@@ -1,0 +1,21 @@
+{
+  "toolchain": "STM32CubeIDE",
+  "variant": "Validation",
+  "fromMx": false,
+  "name": "run-3",
+  "createdAt": 1777546307558,
+  "lastModified": 1777554189856,
+  "lastAccessed": 1777554111347,
+  "path": "C:\\Users\\lucag\\.stm32cubeaistudio\\workspace\\KWS_MLonMCU_U5",
+  "board": "B-U585I-IOT02A",
+  "mcu": "STM32U585AII6Q",
+  "type": "BYOM",
+  "uartInstance": {
+    "rxpin": "PA10",
+    "txpin": "PA9",
+    "usart": "USART1",
+    "baudrate": 115200
+  },
+  "context": "CortexM33",
+  "contextProject": "TrustZoneDisabled"
+}

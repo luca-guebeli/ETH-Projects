@@ -1,0 +1,86 @@
+{
+  "experiment_id": "exp_001_baseline",
+  "float_accuracy": 0.8557993730407524,
+  "int8_accuracy": null,
+  "int8_accuracy_note": "Official TFLite Micro/TFLite evaluation not available in this generated folder. Earlier simulated int8 evaluation was approximately 0.8433; rerun on your local setup or STM32 for final number.",
+  "quantization_drop": null,
+  "test_samples": 6380,
+  "errors": 920,
+  "model_size_bytes": 9360,
+  "float_model_size_bytes": 123712,
+  "parameters": 1788,
+  "estimated_macs": 119664,
+  "worst_class": "down",
+  "worst_class_accuracy": 0.7068965517241379,
+  "input_shape": [
+    49,
+    10,
+    1
+  ],
+  "class_counts": {
+    "yes": 419,
+    "no": 405,
+    "up": 425,
+    "down": 406,
+    "left": 412,
+    "right": 396,
+    "on": 396,
+    "off": 402,
+    "stop": 411,
+    "go": 402,
+    "unknown": 2006,
+    "silence": 300
+  },
+  "top_confusions": [
+    {
+      "count": 68,
+      "true": "unknown",
+      "pred": "go"
+    },
+    {
+      "count": 48,
+      "true": "down",
+      "pred": "unknown"
+    },
+    {
+      "count": 45,
+      "true": "yes",
+      "pred": "unknown"
+    },
+    {
+      "count": 41,
+      "true": "up",
+      "pred": "unknown"
+    },
+    {
+      "count": 40,
+      "true": "down",
+      "pred": "go"
+    },
+    {
+      "count": 34,
+      "true": "stop",
+      "pred": "up"
+    },
+    {
+      "count": 34,
+      "true": "go",
+      "pred": "unknown"
+    },
+    {
+      "count": 33,
+      "true": "no",
+      "pred": "go"
+    },
+    {
+      "count": 32,
+      "true": "unknown",
+      "pred": "right"
+    },
+    {
+      "count": 32,
+      "true": "stop",
+      "pred": "unknown"
+    }
+  ]
+}

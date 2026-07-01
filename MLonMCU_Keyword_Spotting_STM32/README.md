@@ -1,4 +1,4 @@
-﻿# Keyword Spotting on STM32U5 and STM32N6
+# Keyword Spotting on STM32U5 and STM32N6
 
 Hardware-aware keyword spotting using Google Speech Commands v0.02, with training and post-training quantization in TensorFlow, deployment through STM32Cube.AI, and measurements on STM32U5 and STM32N6.
 
@@ -32,6 +32,8 @@ Clock configuration used in the reports:
 src/                 TensorFlow dataset, feature, model, training and export code
 notebooks/           Main training and quantization experiment notebooks
 models/int8/         Final deployable b36 TFLite model and metadata
+baseline_10plus2/     Initial 10-command + unknown + silence MFCC baseline
+ai_studio/            Curated final and baseline STM32Cube.AI run artifacts
 scripts/             Evaluation, evidence, validation-vector and board scripts
 firmware/u5/         U5 application sources and Cube configuration
 firmware/n6/         N6 application/FSBL sources and Cube configuration
@@ -42,6 +44,14 @@ environment/docker/  Reproducible TensorFlow/Jupyter environment
 ```
 
 Generated STM32 vendor libraries, IDE build directories, feature caches and the raw dataset are intentionally excluded.
+
+## Project evolution
+
+The initial approach was a compact **10+2** classifier: ten target commands, unknown and silence. It used a `49 x 10 x 1` MFCC input, 1,788 parameters and a 9.36 KB int8 model. It reached 85.58% float test accuracy and established the first U5/N6 deployment path.
+
+The baseline was intentionally replaced because it recognized only ten explicit words, relied on precomputed MFCC input, and was too small to stress the U5 meaningfully. The final system expanded to all 35 Speech Commands words plus silence, used a 40-bin log-mel frontend, reached 94.70% int8 test accuracy, and added a complete U5 microphone-to-LED demonstration.
+
+The complete baseline snapshot and board results are preserved under `baseline_10plus2/`.
 
 ## Dataset
 
