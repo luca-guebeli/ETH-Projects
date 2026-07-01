@@ -1,12 +1,14 @@
-# b36 Accuracy Candidate
+# Final b36 Model Selection
 
-You now have a stronger model:
+## Selected Model
+
+The final accuracy-oriented model is:
 
 `kws_sc35_n6_logmel_accuracy_b36`
 
-This file explains what it changes and why it is now the final accuracy-oriented presentation model.
+It uses the `n6_logmel_accuracy` architecture with 36 base channels, a `[49, 40, 1]` log-mel input, and 36 outputs for 35 command words plus silence.
 
-## Result Summary
+## Candidate Comparison
 
 | Experiment | Variant | Channels | Float accuracy | Int8 accuracy | TFLite size |
 |---|---|---:|---:|---:|---:|
@@ -15,32 +17,26 @@ This file explains what it changes and why it is now the final accuracy-oriented
 | `kws_sc35_n6_logmel_accuracy_b28_mildaug` | `n6_logmel_accuracy` | 28 | 92.41% | 92.38% | 386.75 KiB |
 | `kws_sc35_n6_logmel_compact` | `n6_logmel_compact` | 24 | 72.60% | 74.37% | 69.93 KiB |
 
-## What Improved
-
-b36 improves int8 test accuracy over b28:
+Increasing the base width from 28 to 36 improved int8 test accuracy by 1.72 percentage points:
 
 ```text
 94.70% - 92.98% = 1.72 percentage points
 ```
 
-That is a meaningful gain for a mature model. It means that increasing the base channel width from 28 to 36 gave the CNN more representational capacity for the 35-word task.
+The additional representational capacity improved discrimination across the full 35-word vocabulary. Mild waveform augmentation did not improve the b28 result under the tested configuration.
 
-## What It Costs
+## Resource Cost
 
-b36 is larger than b28:
+The accuracy increase required a larger model:
 
 ```text
-626.20 KiB - 386.75 KiB = 239.45 KiB larger
-626.20 / 386.75 = 1.62x larger
+626.20 KiB - 386.75 KiB = 239.45 KiB
+626.20 / 386.75 = 1.62x
 ```
 
-Interpretation:
+The b36 network also increased computation from 38.87 MMACC to 64.16 MMACC. Its U5 CPU latency increased from 373.354 ms to 607.413 ms, while Neural-ART latency increased from 3.821 ms to 6.229 ms. Both versions remained compatible with the target memory limits.
 
-- Accuracy improved.
-- Model storage increased substantially.
-- Compute and activation memory increased too, but the model still fits and validates on the boards.
-
-## Board Validation Result
+## Board Validation
 
 | Target | Mode | Label accuracy | Correct | Latency | Weights | Activations | MACC |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -48,43 +44,22 @@ Interpretation:
 | STM32N6 | CPU | 94.33% | 1698 / 1800 | 194.461 ms | 598.68 KiB | 52.35 KiB | 64,156,644 |
 | STM32N6 | Neural-ART | 94.22% | 1696 / 1800 | 6.229 ms | 595.160 KiB | 80.391 KiB | about 64.3 M |
 
-Speedups:
-
 | Comparison | Speedup |
 |---|---:|
 | N6 CPU vs U5 CPU | 3.12x |
 | N6 Neural-ART vs N6 CPU | 31.22x |
 | N6 Neural-ART vs U5 CPU | 97.51x |
 
-The board validation confirms that b36 can replace b28 as the final accuracy model.
+The board results preserve the Python test accuracy closely. The two-label difference on Neural-ART is small and is consistent with minor numerical changes around decision boundaries.
 
-## Why Int8 Accuracy Is Slightly Higher Than Float
+## Quantization Result
 
-b36 float accuracy is 94.67%, while int8 accuracy is 94.70%.
+The float model reached 94.67%, and the full-int8 export reached 94.70%. The 0.03 percentage-point increase is within normal evaluation variation caused by small logit shifts after quantization. It does not establish that quantization improves generalization; it establishes that quantization caused no measurable accuracy penalty on this test set.
 
-This does not mean quantization magically improves the model. The difference is tiny and can happen because quantization slightly changes logits. Some borderline samples flip; a few can flip in the correct direction.
+Full-int8 reduced the model from 2,390.6 KiB to 626.2 KiB, a 3.82x reduction, while retaining int8 input and output tensors for the embedded deployment path.
 
-The correct conclusion is:
+## Selection Rationale
 
-"Quantization did not hurt accuracy. The int8 model kept essentially the same accuracy as the float model."
+The b36 model was selected because it produced the highest measured accuracy while still fitting and executing on both boards. The U5 result demonstrates the upper practical limit of CPU-only deployment for this architecture: the model fits, but its 607 ms inference time dominates the live loop. The N6 Neural-ART result shows that the same accuracy-oriented network can run in 6.229 ms when mapped to dedicated AI hardware.
 
-## Should b36 Replace b28?
-
-Yes, for the final accuracy story.
-
-Use this decision rule:
-
-| Condition | Decision |
-|---|---|
-| Need best accuracy | Use b36 |
-| Need best N6 demo | Use b36 on Neural-ART |
-| Need responsive U5-only live system | b36 is probably too slow; use a smaller model or frame b36 as "runs, but not ideal" |
-| Need size/speed trade-off slide | Compare b36 against b28 and compact |
-
-## Presentation Wording
-
-Say:
-
-"After increasing the base channel width from 28 to 36, the final int8 model reached 94.70% test accuracy and validated on board at about 94.2-94.3%. It is larger and slower than b28, but the N6 Neural-ART accelerator still runs it in 6.229 ms, so I selected b36 as the final accuracy-oriented model."
-
-Then show b28 as the previous deployed reference.
+The b28 and compact models remain useful comparison points. They quantify how much latency and storage can be recovered when accuracy is traded away, rather than representing competing final models.

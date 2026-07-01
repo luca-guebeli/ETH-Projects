@@ -11,9 +11,7 @@ The final b36 model uses full 8-bit integer quantization. In the exported TFLite
 - output scale: 0.040261153
 - output zero point: 22
 
-If someone says "uint8", answer carefully:
-
-"The important decision is full 8-bit integer quantization. In my final TensorFlow Lite file the tensors are signed int8, not float32. The same argument applies: 8-bit values reduce memory and map to optimized embedded kernels."
+The final file uses signed `int8`, not `uint8`. Both are 8-bit representations, but the exact signedness, scale, and zero point must match the exported model metadata. Full integer quantization reduces memory and maps to optimized embedded kernels.
 
 ## Final b36 Model Quantization Result
 
@@ -40,9 +38,9 @@ The compact model was used for a clean quantization comparison:
 | Dynamic range int8 weights | float32/float32 | 67.0 KiB | 72.96% | 3.57x |
 | Full int8 | int8/int8 | 69.9 KiB | 74.37% | 3.42x |
 
-Why full int8 is the right answer:
+Full int8 was selected because:
 
-- Float32 is too large and slow for this deployment story.
+- Float32 requires substantially more storage and compute for the deployment target.
 - Float16 reduces storage, but input/output and parts of execution remain float-oriented.
 - Dynamic range quantization reduces weights, but the boundary tensors remain float32.
 - Full int8 gives int8 input, int8 output, small weights, and deployment-friendly kernels.
@@ -59,11 +57,7 @@ Pruning was tested with unstructured magnitude pruning. The result was not usefu
 | 75% | 3.05% | 238.9 KiB | 69.9 KiB |
 | 90% | 2.23% | 238.9 KiB | 69.9 KiB |
 
-Main explanation:
-
-"Unstructured pruning creates many zero weights, but the generated MCU graph still uses dense operators. Since the deployment stack does not exploit those zeros as sparse compute/storage, pruning reduced accuracy without giving the expected memory or latency win."
-
-That is a strong reason not to use it in the final solution.
+Unstructured pruning created many zero weights, but the generated MCU graph still used dense operators. The deployment stack did not exploit those zeros as sparse computation or sparse storage, so pruning reduced accuracy without reducing the exported model size. It was therefore excluded from the final solution.
 
 ## Why Not Distillation?
 
@@ -78,12 +72,10 @@ Distillation was tested as a way to compress a larger teacher model into smaller
 The conclusion is nuanced:
 
 - Distillation worked in the sense that it improved small students.
-- It did not produce a model accurate enough for the final 35-word presentation.
-- It remains useful evidence that model compression was explored.
+- It did not produce a model accurate enough for the final 35-word deployment.
+- It establishes the measured effect of distillation at the tested student capacities.
 
-What to say:
-
-"Distillation improved the students, but the accuracy was still far below the final b36 model. I kept it as an experiment, not the final design."
+Distillation improved every tested student, but their accuracy remained far below the b36 model. The experiment demonstrated that teacher guidance helped small students, while also showing that these student capacities were insufficient for the final design target.
 
 ## Final Decision
 

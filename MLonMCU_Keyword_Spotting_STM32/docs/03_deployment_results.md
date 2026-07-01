@@ -30,7 +30,7 @@ The inference-only latency difference between U5 CPU and N6 Neural-ART is:
 
 `607.413 ms - 6.229 ms = 601.184 ms`
 
-So for the b36 model, a side-by-side U5-vs-N6 demo could show closer to a 600 ms inference gap, not the roughly 400 ms gap from b28.
+For b36, the measured inference-only gap between the two deployment paths is therefore approximately 601 ms. The earlier b28 model produced a smaller gap because it required less computation.
 
 ## b36 Memory And Model Size
 
@@ -99,9 +99,7 @@ From the measured reports:
 - U5 CPU: 59,736,612 cycles over 373.354 ms, which implies about 160 MHz effective CPU rate.
 - N6 CPU: 63,672,035 cycles over 106.120 ms, which implies about 600 MHz effective CPU rate.
 
-The N6 CPU run used a similar number of cycles but completed much faster. The N6 also uses a Cortex-M55 class CPU, while the U5 board is a lower-power MCU target. So the clean answer is:
-
-"N6 CPU-only is faster because the N6 CPU runs at a much higher effective clock and belongs to a more performance-oriented MCU family. The accelerator is the real jump: Neural-ART reduces latency from 106 ms to 3.8 ms."
+The N6 CPU run used a similar number of cycles but completed much faster because its effective clock was about 600 MHz rather than 160 MHz. It also uses a Cortex-M55 in a more performance-oriented MCU family. Neural-ART provides the larger architectural gain by reducing b28 latency from 106.120 ms on the N6 CPU to 3.821 ms on the accelerator.
 
 ## Interpreting Cube.AI Reports
 
@@ -140,4 +138,4 @@ The compact log-mel model is still useful as a speed/size reference:
 | compact | STM32N6 | CPU | 78.22% | 6.127 ms | 58.43 KiB | 14.38 KiB | 2,733,612 |
 | compact | STM32N6 | Neural-ART | 78.44% | 0.651 ms | 58.43 KiB | 15.24 KiB | 2,733,612 |
 
-This is the model to use when explaining the original 78% result. It was not "bad"; it was a deliberate tiny model. The later b28 and b36 models trade more compute and storage for much higher accuracy.
+The compact model established the low-memory, low-latency end of the design space. The later b28 and b36 models deliberately trade more computation and storage for substantially higher accuracy.

@@ -38,7 +38,7 @@ scripts/             Evaluation, evidence, validation-vector and board scripts
 firmware/u5/         U5 application sources and Cube configuration
 firmware/n6/         N6 application/FSBL sources and Cube configuration
 results/             Final model, board-validation and live-demo evidence
-docs/                Technical project notes and presentation defense material
+docs/                Technical project documentation and measured results
 presentation/        Final presentation and speech PDF
 environment/docker/  Reproducible TensorFlow/Jupyter environment
 ```

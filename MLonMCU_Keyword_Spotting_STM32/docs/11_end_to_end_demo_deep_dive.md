@@ -1,269 +1,116 @@
-# End-To-End Demo Deep Dive
+# End-To-End U5 Demo
 
-This document is about the next challenge: making the demo measure real audio latency, not only neural network inference latency.
+## Scope
 
-## 1. Current State
+The final U5 application demonstrates the complete keyword-spotting path on the board. Audio is captured with the integrated MEMS microphone, transformed into the same log-mel representation used for training, classified with the full-int8 b36 model, and reported over serial and a MAX7219 LED matrix.
 
-The final model has been validated on both boards using quantized feature vectors.
+The N6 experiments measure model deployment from a prepared int8 feature tensor. The N6 board has no integrated microphone, and the available X-NUCLEO-CCA02M2 required solder-bridge changes for the selected PDM route. The full live sensor path was therefore completed on the U5, while the N6 remained the accelerator comparison target.
 
-That proves:
-
-- the model loads,
-- generated code runs,
-- outputs match the reference closely,
-- latency and memory can be measured,
-- N6 Neural-ART acceleration works.
-
-It does not yet prove:
-
-- microphone capture works,
-- PDM audio is correctly converted,
-- log-mel extraction runs on board,
-- total latency from spoken word to prediction is known.
-
-That is the next step.
-
-## 2. Why End-To-End Latency Is Different From Model Latency
-
-The model latency is:
+## U5 Processing Pipeline
 
 ```text
-time from int8 feature tensor ready
-to int8 output logits ready
+Integrated MEMS microphone
+        |
+        v
+PDM capture and PCM buffering
+        |
+        v
+1 s waveform at 16 kHz
+        |
+        v
+DC removal and RMS normalization
+        |
+        v
+49 x 40 log-mel feature map
+        |
+        v
+Per-feature normalization and int8 quantization
+        |
+        v
+b36 CNN inference on U5 CPU
+        |
+        v
+Confidence and margin filtering
+        |
+        +--> serial output
+        +--> MAX7219 word display
 ```
 
-End-to-end latency is:
+The embedded frontend mirrors the training configuration:
 
-```text
-time from sound arriving at microphone
-to prediction visible on screen
-```
+- sample rate: 16 kHz
+- analysis window: 40 ms
+- frame step: 20 ms
+- FFT length: 1024
+- mel bins: 40
+- model input: `[49, 40, 1]`
+- model output: 36 logits
 
-End-to-end latency includes:
+Keeping the host and embedded preprocessing aligned is essential. A valid neural network can still fail in a live system if windowing, scaling, normalization, or quantization differs from training.
 
-| Component | Typical role |
-|---|---|
-| Audio capture | collect enough samples for a command window |
-| PDM clocking | drive digital microphone clock |
-| PDM-to-PCM filtering | convert microphone bitstream to waveform samples |
-| Buffering | manage half/full DMA callbacks or circular buffers |
-| Windowing | choose which 1 second segment to classify |
-| Feature extraction | STFT, mel filterbank, log, normalization |
-| Quantization | convert float/log-mel features to int8 |
-| Inference | run model |
-| Postprocessing | top-1 class, confidence, threshold, smoothing |
-| Serial/display | send result to PC and draw it |
+## Measured Latency
 
-For a live keyword spotter, capture/windowing can dominate total delay. If the system waits for a complete 1 second clip, then the prediction cannot happen before that window exists.
+The steady-state timing measured on the U5 was:
 
-## 3. Expected Side-By-Side Delay
+| Stage | Typical time |
+|---|---:|
+| Feature preparation | 346-350 ms |
+| CNN inference | 607-608 ms |
+| Complete processing loop | 985-986 ms |
 
-Final b36 inference-only times:
+The Cube.AI model-only result was 607.413 ms, which agrees with the live firmware measurement. The firmware uses two one-second PCM buffers: DMA records the next window while the previous window is preprocessed and classified. The loop period is therefore close to the slower of capture and processing rather than their sum. In the measured build, capture took about 985 ms while preprocessing plus inference took about 958 ms.
 
-- U5 CPU: 607.413 ms.
-- N6 Neural-ART: 6.229 ms.
+The one-second audio window and the processing loop describe different quantities. The model observes approximately one second of audio, while the measured 985 ms is the steady-state cadence of the overlapped pipeline. User-perceived response time also depends on where a spoken word falls inside the active capture window.
 
-Difference:
+## Live Word-List Test
 
-```text
-607.413 - 6.229 = 601.184 ms
-```
+The controlled live test used the 35 command words in dataset order and recorded the accepted predictions to:
 
-So if both boards receive an equivalent feature window at the same time, the U5 output should appear roughly 600 ms after the N6 output. With serial/display overhead, saying "around 600 ms" is reasonable for b36. If you use the older b28 model, the gap is closer to 400 ms.
+`results/live_demo/u5_wordlist_test_20260601_105559.csv`
 
-But if both boards are doing live audio capture, the absolute result might appear after:
+The result was:
 
-```text
-audio window time + feature time + inference time + display time
-```
+- 32 exact recognitions out of 35 words
+- 91.4% exact live accuracy
+- stable accepted predictions for most commands
+- lower reliability for a small set of acoustically difficult words
 
-Example with a 1 second window:
+This result is lower than the 94.33% balanced-vector board accuracy because the live test includes a new speaker, room acoustics, microphone response, word timing, and frontend alignment. It is therefore a separate end-to-end measurement rather than a replacement for the dataset validation result.
 
-| Board | Capture | Feature | Inference | Display | Approx total |
-|---|---:|---:|---:|---:|---:|
-| N6 Neural-ART | 1000 ms | unknown | 6.2 ms | small | about 1s + frontend |
-| U5 CPU | 1000 ms | unknown | 607.4 ms | small | about 1.61s + frontend |
+## Window-Cadence Experiment
 
-The visible difference is still around 370 ms if the frontends are equivalent.
+A shorter 250 ms acquisition cadence was tested to make the interface respond more frequently. Detection quality dropped sharply and only about 20% of spoken words were captured reliably. The model was trained on complete one-second Speech Commands clips, so a short or poorly aligned window often contained only part of a word.
 
-## 4. N6 Microphone Reality
+The final firmware uses one-second double-buffered windows (`KWS_LIVE_USE_250MS_HOP` is disabled). DMA capture already overlaps preprocessing and inference. A future version could improve event timing with a rolling one-second ring buffer and overlapping model windows, but the hop period must remain long enough for the approximately 958 ms processing path or be combined with faster inference.
 
-The STM32N6 dev board does not have integrated microphones.
+## MAX7219 Output
 
-You tried the X-NUCLEO-CCA02M2 MEMS expansion board. The smoke-test firmware saw stuck PDM data:
+A four-module MAX7219 LED matrix was connected with the following wiring:
 
-- `ffff` means the data line is stuck high or routed incorrectly.
-- `0000` means the data line is stuck low or routed incorrectly.
-
-The board solder bridges `SB25/SB26` were open, and closing them would require soldering. Since you do not want to solder, the safest plan is:
-
-- do not make the N6 live demo depend on direct CCA02M2 microphone capture,
-- use the N6 as the accelerated inference target,
-- feed N6 either validation vectors or features produced elsewhere.
-
-That is still legitimate if you label the demo correctly.
-
-## 5. U5 Microphone Route
-
-The B-U585I-IOT02A board has integrated microphones, so it is the best live audio input board.
-
-Relevant U5 microphone-related signals found in the project:
-
-| Function | Pin | Project label |
+| MAX7219 signal | U5 connector | MCU pin |
 |---|---|---|
-| ADF clock | PE9 | `MIC.CCK0` / `ADF1_CCK0` |
-| ADF data | PE10 | `MIC.SDINx` / `ADF1_SDI0` |
-| MDF clock | PF10 | `MIC.CCK1` / `MDF1_CCK1` |
-| MDF data | PB1 | `MIC.SDIN0` / `MDF1_SDI0` |
+| DIN | CN16 pin 1 | PC0 |
+| CS | CN16 pin 2 | PC2 |
+| CLK | CN16 pin 3 | PC4 |
+| 3.3 V | CN17 pin 4 | 3V3 supply |
+| GND | CN17 pin 6 | Ground |
 
-The U5 path should be developed in phases:
+Accepted labels scroll across the display, allowing the application to operate without a PC terminal. The board and display can be powered from a power bank for standalone operation.
 
-1. Confirm microphone clock and data peripheral configuration.
-2. Capture raw PDM/DMA buffers.
-3. Convert/filter to PCM.
-4. Print simple audio statistics.
-5. Verify the waveform changes when speaking/clapping.
-6. Add feature extraction.
-7. Add model inference.
-8. Add timing breakdown.
+Display updates add application overhead but do not change the neural-network inference measurement. The timing logs separate feature preparation, inference, display update, and total loop time so that model performance is not confused with output rendering.
 
-## 6. Minimum Useful U5 Audio Smoke Test
+## N6 Microphone Investigation
 
-Before trying the neural network, make firmware print:
+The X-NUCLEO-CCA02M2 PDM microphone board was tested with the N6. The SAI/PDM interface and serial diagnostics ran, but the captured PDM data remained stuck at all zeros or all ones. The board routing required closing solder bridges SB25/SB26 for the selected microphone path. Because this required a hardware modification, the experiment was stopped without altering the expansion board.
 
-```text
-MIC seq=123 samples=16000 min=-1234 max=2345 mean=-12 rms=0.034 clipped=0
-```
+This limitation affects only live audio acquisition on the N6. Prepared int8 log-mel tensors still validate the complete generated inference graph, memory placement, numerical agreement, and accelerator latency.
 
-Expected behavior:
+## Limitations
 
-- In silence, RMS should be low but not always exactly zero.
-- When speaking, RMS should increase.
-- Min/max should change.
-- Values should not be stuck at one constant value.
+- The live accuracy result is a single-speaker, single-room measurement rather than a statistically balanced benchmark.
+- Audio capture is double-buffered and overlaps processing, but predictions are still produced once per approximately one-second window.
+- End-to-end timing is measured in firmware, but energy was not measured with a power analyzer.
+- N6 results exclude microphone capture and frontend latency.
+- The MAX7219 display is an application output device and is not part of the model benchmark.
 
-If values are stuck:
-
-- clock not running,
-- wrong pin/peripheral route,
-- DMA not filling,
-- microphone not powered,
-- wrong PDM edge/channel,
-- wrong decimation/filter setup.
-
-## 7. Timing Instrumentation
-
-Add timestamps around each stage:
-
-```text
-t0 = now()
-capture audio
-t1 = now()
-PDM/PCM conversion
-t2 = now()
-feature extraction
-t3 = now()
-quantization
-t4 = now()
-inference
-t5 = now()
-postprocess/print
-t6 = now()
-```
-
-Print:
-
-```text
-BOARD=U5 MODE=CPU SEQ=123 CAPTURE_MS=1000 PCM_MS=12 FEATURE_MS=45 QUANT_MS=2 INF_MS=373 POST_MS=1 TOTAL_MS=1433 TOP1=yes CONF=0.91
-```
-
-For N6 validation-vector mode:
-
-```text
-BOARD=N6 MODE=NPU SEQ=123 INPUT=HOST_FEATURES FEATURE_MS=0 INF_MS=3.8 TOTAL_MS=8 TOP1=yes CONF=0.90
-```
-
-This keeps the demo honest. You can say exactly which part each board is measuring.
-
-## 8. Recommended Presentation Demo Architecture
-
-### Primary demo
-
-U5:
-
-- live integrated microphone,
-- full frontend if possible,
-- final or compact model depending on whether frontend/inference timing is acceptable,
-- serial output with top prediction and timing breakdown.
-
-N6:
-
-- final b36 model on Neural-ART,
-- fed with the same kind of feature vector or with validation vectors,
-- serial output with top prediction and inference timing.
-
-Host laptop:
-
-- opens both COM ports,
-- displays latest result from each board,
-- highlights latency difference.
-
-### Backup demo
-
-If microphone frontend is not reliable:
-
-- feed the same validation vector sequence to both boards,
-- display U5 vs N6 outputs and latency,
-- then separately show U5 microphone capture statistics.
-
-This still proves both key ideas:
-
-1. live sensor work is underway and measurable,
-2. Neural-ART acceleration is real and quantified.
-
-## 9. Host Dashboard Design
-
-The dashboard should show only what matters:
-
-| Field | U5 panel | N6 panel |
-|---|---|---|
-| Board | STM32U5 | STM32N6 |
-| Mode | CPU | Neural-ART |
-| Latest word | large text | large text |
-| Confidence | percentage/bar | percentage/bar |
-| Inference latency | ms | ms |
-| End-to-end latency | ms | ms or N/A if host-fed |
-| Sequence number | small | small |
-
-For the presentation, avoid showing too many debug lines. Debug text is useful while developing but distracting on slides.
-
-## 10. What Counts As Success
-
-Minimum acceptable live-demo result:
-
-- U5 integrated microphone produces non-stuck audio statistics.
-- At least one board performs live or semi-live prediction.
-- N6 Neural-ART latency is shown clearly.
-- The output screen makes the speed difference visible.
-
-Strong result:
-
-- U5 captures audio and produces predictions.
-- N6 runs the same model on accelerated path.
-- Host display shows both predictions and timestamps.
-- You can explain the difference between model latency and end-to-end latency.
-
-Excellent result:
-
-- Same spoken word is processed by both paths.
-- Both show same top-1 class.
-- U5 result appears around 600 ms after N6 result for b36, or around 400 ms if using b28.
-- The dashboard records latency statistics over multiple trials.
-
-## 11. What To Say If The N6 Does Not Have Live Mic
-
-Say:
-
-"The N6 board I used does not include an onboard microphone. I tested an external MEMS expansion board, but the solder-bridge configuration made the direct microphone route unreliable without hardware modification. For the final comparison I therefore kept the N6 as the accelerated inference engine and measured live microphone capture on the U5, which has integrated microphones."
-
-That is honest and technically reasonable.
+These boundaries keep the dataset accuracy, model-only board latency, and live-system behavior as three distinct and reproducible measurements.

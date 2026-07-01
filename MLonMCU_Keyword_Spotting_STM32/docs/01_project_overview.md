@@ -21,7 +21,7 @@ Class set:
 
 That is 36 classes: 35 command words plus `silence`.
 
-Important presentation note: this is not currently 35+2. A classic Speech Commands setup often uses target words + `unknown` + `silence`. In this project, all 35 official words are target classes, so there are no remaining Speech Commands words to use as `unknown`. A true 35+2 setup would need a separate out-of-vocabulary/noise source or a different definition of unknown.
+This is a 35+1 task rather than the common target-word + `unknown` + `silence` formulation. All 35 official Speech Commands words are target classes, so no dataset words remain for an `unknown` class. A true 35+2 formulation would require an additional out-of-vocabulary speech source and a separate class definition.
 
 ## Data Pipeline
 
@@ -75,16 +75,16 @@ The board comparison pipeline is:
 
 Cube.AI's built-in "cross accuracy" is not label accuracy. It reports numerical agreement between the generated C/NPU model and the reference model. True label accuracy is computed separately from the saved board outputs and `kws_test_labels.npy`.
 
-## What Is Still Missing For Full End-To-End Demo
+## End-To-End U5 Implementation
 
-The model-only results are strong, but a real live demo needs the sensor path:
+The final U5 application includes the complete sensor-to-output path:
 
-- Microphone capture.
-- PDM to PCM conversion or digital filter.
-- Windowing/buffering.
-- Log-mel feature extraction on board or equivalent feature streaming from host/front-end board.
-- Inference.
-- Postprocessing.
-- Serial or screen output.
+1. Capture audio with the board's integrated MEMS microphone.
+2. Convert and buffer the microphone signal into a one-second waveform.
+3. Apply the same normalization and log-mel frontend used during training.
+4. Quantize the `[49, 40, 1]` feature tensor to int8.
+5. Run the b36 CNN on the U5 CPU.
+6. Apply confidence and margin filtering.
+7. Print the detected word over serial and show it on a MAX7219 LED matrix.
 
-That is why the next project phase is MEMS/U5 microphone work and end-to-end latency measurement.
+The measured steady-state loop was approximately 985 ms, including about 350 ms of feature preparation and 608 ms of inference. A scripted live word-list test recognized 32 of 35 words exactly (91.4%). The N6 was evaluated with prepared feature tensors because the selected N6 board has no integrated microphone and the external PDM microphone board required solder-bridge changes that were outside the hardware scope.

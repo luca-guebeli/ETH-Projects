@@ -1,6 +1,6 @@
 # Results Deep Dive
 
-This document explains exactly how to read the deployment results and defend the numbers. It now contains the final b36 headline result, while the older b28 numbers remain useful as a reference point.
+This document consolidates the deployment results for the final b36 model and the earlier b28 and compact models. The comparison shows how accuracy, model size, memory use, and latency changed during development.
 
 ## 0. Final b36 Headline Result
 
@@ -184,9 +184,7 @@ For the previous b28 model:
 | STM32N6 | CPU | 0.012860439 | 0.002789447 | 0.999996 |
 | STM32N6 | Neural-ART | 0.048514392 | 0.026446799 | 0.999937 |
 
-How to explain this:
-
-"The NPU path is not bit-identical to the reference model, so its RMSE is higher than CPU. But cosine similarity is still extremely high, and the final top-1 label accuracy on the validation set remained 93.00%."
+The NPU path is not bit-identical to the reference model, which gives it a higher RMSE than the CPU path. Its cosine similarity remains extremely high, and the top-1 label accuracy on the validation set remained 93.00%.
 
 ## 8. Compact Baseline Comparison
 
@@ -205,21 +203,11 @@ Interpretation:
 - Final model: much more accurate, much more compute-heavy.
 - N6 Neural-ART makes the final model viable despite the increased compute.
 
-## 9. How To Talk About "78%"
+## 9. Interpretation Of The Compact Result
 
-The old 78% result was not a failure. It answered a different question:
+The approximately 78% compact result represents a different operating point rather than a failed version of b36. It tested how small and fast a full-vocabulary model could be made. The b28 and b36 experiments then increased capacity to determine how much accuracy could be recovered while preserving board compatibility. Together, the models describe an explicit size-speed-accuracy trade-off.
 
-"Can I create a very small model that runs quickly on both boards?"
-
-The final 93% result answers:
-
-"Can I create a more accurate full-vocabulary model and still deploy it?"
-
-So the correct story is model evolution, not contradiction.
-
-## 10. What Result To Put On The Main Slide
-
-Use this table:
+## 10. Final Comparison Summary
 
 | Platform | Mode | Accuracy | Inference latency | Speedup vs U5 |
 |---|---|---:|---:|---:|
@@ -227,6 +215,4 @@ Use this table:
 | STM32N6 | CPU | 94.33% | 194.461 ms | 3.12x |
 | STM32N6 | Neural-ART | 94.22% | 6.229 ms | 97.51x |
 
-Short explanation:
-
-"The final b36 int8 model keeps about 94.2-94.3% label accuracy across all targets. U5 can run it, but the N6 Neural-ART accelerator makes the same model about 97.5x faster than U5 CPU."
+The final b36 int8 model keeps approximately 94.2-94.3% label accuracy across all targets. The U5 can execute it within its memory limits, while the N6 Neural-ART accelerator runs the same network about 97.5 times faster than the U5 CPU.
