@@ -1,0 +1,8 @@
+*.tflite binary
+*.pptx binary
+*.pdf binary
+*.ipynb text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+

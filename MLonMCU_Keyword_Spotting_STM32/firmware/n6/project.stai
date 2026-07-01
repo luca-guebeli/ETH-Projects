@@ -1,0 +1,22 @@
+{
+  "toolchain": "STM32CubeIDE",
+  "variant": "ApplicationTemplate",
+  "fromMx": false,
+  "name": "KWS_MLonMCU_N6",
+  "createdAt": 1777554495676,
+  "lastModified": 1779110116198,
+  "lastAccessed": 1779110116197,
+  "path": "C:\\Users\\lucag\\.stm32cubeaistudio\\workspace",
+  "board": "NUCLEO-N657X0-Q",
+  "mcu": "",
+  "type": "BYOM",
+  "context": "Appli",
+  "contextProject": "FullSecure",
+  "isGenerated": true,
+  "lastGenerationRunId": "run-15",
+  "uartInstance": {
+    "usart": "LPUART1",
+    "txpin": "PE5",
+    "rxpin": "PE6"
+  }
+}
