@@ -1,24 +1,37 @@
 # Deployment Results
 
-## Final b36 Model Board Runs
+## Measurement Scope
 
-Final accuracy model:
+The board results separate three quantities that answer different questions:
 
-`kws_sc35_n6_logmel_accuracy_b36_int8.tflite`
+- **Python test accuracy** measures the exported model on the complete Speech Commands test split.
+- **Board label accuracy** scores saved target outputs against a balanced 1,800-sample validation set.
+- **Inference latency** measures only the deployed network. It excludes microphone capture, feature extraction, filtering, and display output.
 
-Validation pack:
+Live end-to-end behavior is documented separately in [`11_end_to_end_demo_deep_dive.md`](11_end_to_end_demo_deep_dive.md).
 
-`kws_sc35_n6_logmel_accuracy_b36_balanced_50_per_class`
+## Final Model Selection
 
-This pack has 36 classes and 50 samples per class, so 1800 samples total.
+The final model is `kws_sc35_n6_logmel_accuracy_b36_int8.tflite`. It uses a `49 x 40 x 1` log-mel input and 36 outputs for 35 command words plus silence.
 
-| Target | Mode | Label accuracy | Latency per sample | CPU cycles | Notes |
-|---|---:|---:|---:|---:|---|
-| STM32U5 | CPU | 94.33% | 607.413 ms | 97,186,139 | CPU-only U5 path |
-| STM32N6 | CPU | 94.33% | 194.461 ms | 116,676,655 | Same model on N6 Cortex-M55 CPU |
-| STM32N6 | Neural-ART | 94.22% | 6.229 ms | `[317 3,736,857 280]` | Accelerator path |
+| Experiment | Channels | Int8 test accuracy | TFLite size |
+|---|---:|---:|---:|
+| b36 accuracy model | 36 | 94.70% | 626.20 KiB |
+| b28 accuracy model | 28 | 92.98% | 386.75 KiB |
+| b28 with mild augmentation | 28 | 92.38% | 386.75 KiB |
+| compact log-mel model | 24 | 74.37% | 69.93 KiB |
 
-Speedups:
+Increasing the base width from 28 to 36 improved int8 test accuracy by 1.72 percentage points. The model became 1.62 times larger and increased computation from 38.87 MMACC to 64.16 MMACC. It was selected because it produced the highest measured accuracy while still fitting and executing on both target boards.
+
+## Final b36 Board Validation
+
+All three runs used the same full-int8 model and the same balanced validation pack with 36 classes and 50 samples per class.
+
+| Target | Execution path | Correct | Label accuracy | Inference latency |
+|---|---|---:|---:|---:|
+| STM32U5 | Cortex-M33 CPU | 1,698 / 1,800 | 94.33% | 607.413 ms |
+| STM32N6 | Cortex-M55 CPU | 1,698 / 1,800 | 94.33% | 194.461 ms |
+| STM32N6 | Neural-ART | 1,696 / 1,800 | 94.22% | 6.229 ms |
 
 | Comparison | Speedup |
 |---|---:|
@@ -26,116 +39,53 @@ Speedups:
 | N6 Neural-ART vs N6 CPU | 31.22x |
 | N6 Neural-ART vs U5 CPU | 97.51x |
 
-The inference-only latency difference between U5 CPU and N6 Neural-ART is:
+The two-label difference on Neural-ART is small and is consistent with numerical changes around decision boundaries. The accelerated path preserved essentially the same classification behavior while changing the latency class of the application.
 
-`607.413 ms - 6.229 ms = 601.184 ms`
+## Resource Use
 
-For b36, the measured inference-only gap between the two deployment paths is therefore approximately 601 ms. The earlier b28 model produced a smaller gap because it required less computation.
-
-## b36 Memory And Model Size
-
-| Target | Mode | Weights | Activations/RAM | MACC |
-|---|---:|---:|---:|---:|
-| STM32U5 | CPU | 613,044 B = 598.68 KiB | 53,864 B = 52.60 KiB | 64,156,644 |
-| STM32N6 | CPU | 613,044 B = 598.68 KiB | 53,604 B = 52.35 KiB | 64,156,644 |
-| STM32N6 | Neural-ART | 595.160 KiB | 80.391 KiB in npuRAM5 | about 64.3 M |
-
-The N6 Neural-ART report places total b36 model memory at 675.551 KiB.
-
-## Previous b28 Model Board Runs
-
-Final deployed model:
-
-`kws_sc35_n6_logmel_accuracy_b28_int8.tflite`
-
-Validation pack:
-
-`kws_sc35_n6_logmel_accuracy_b28_balanced_50_per_class`
-
-This pack has 36 classes and 50 samples per class, so 1800 samples total.
-
-| Target | Mode | Label accuracy | Latency per sample | CPU cycles | Notes |
-|---|---:|---:|---:|---:|---|
-| STM32U5 | CPU | 93.00% | 373.354 ms | 59,736,612 | CPU-only U5 path |
-| STM32N6 | CPU | 93.00% | 106.120 ms | 63,672,035 | Same model on N6 Cortex-M55 CPU |
-| STM32N6 | Neural-ART | 93.00% | 3.821 ms | `[318 2,291,913 282]` | Accelerator path |
-
-Speedups:
-
-| Comparison | Speedup |
-|---|---:|
-| N6 CPU vs U5 CPU | 3.52x |
-| N6 Neural-ART vs N6 CPU | 27.77x |
-| N6 Neural-ART vs U5 CPU | 97.70x |
-
-The inference-only latency difference between U5 CPU and N6 Neural-ART is:
-
-`373.354 ms - 3.821 ms = 369.533 ms`
-
-That was the source of the earlier roughly 400 ms delay estimate if both boards were run live with b28 and displayed side-by-side.
-
-## Memory And Model Size
-
-| Target | Mode | Weights | Activations/RAM | MACC |
-|---|---:|---:|---:|---:|
-| STM32U5 | CPU | 372,460 B = 363.73 KiB | 43,032 B = 42.02 KiB | 38,867,620 |
-| STM32N6 | CPU | 372,460 B = 363.73 KiB | 41,692 B = 40.71 KiB | 38,867,620 |
-| STM32N6 | Neural-ART | 360.980 KiB in octoFlash | 53.594 KiB in npuRAM5 | about 38.9 M |
-
-For the N6 Neural-ART generated target, the report places:
-
-- weights in octoFlash,
-- activations in npuRAM5,
-- total model memory around 414.574 KiB.
-
-For the U5 generated target, the int8 model is practical in memory but slow for a responsive live 35-word model.
-
-## Why N6 CPU Is Faster Than U5 CPU
-
-It is mostly clock and core class, not a different model.
-
-From the measured reports:
-
-- U5 CPU: 59,736,612 cycles over 373.354 ms, which implies about 160 MHz effective CPU rate.
-- N6 CPU: 63,672,035 cycles over 106.120 ms, which implies about 600 MHz effective CPU rate.
-
-The N6 CPU run used a similar number of cycles but completed much faster because its effective clock was about 600 MHz rather than 160 MHz. It also uses a Cortex-M55 in a more performance-oriented MCU family. Neural-ART provides the larger architectural gain by reducing b28 latency from 106.120 ms on the N6 CPU to 3.821 ms on the accelerator.
-
-## Interpreting Cube.AI Reports
-
-Cube.AI gives two different kinds of information:
-
-1. Performance and memory information:
-   - latency,
-   - CPU cycles,
-   - MACC,
-   - memory placement,
-   - generated code size.
-
-2. Cross accuracy:
-   - numerical agreement between reference model and generated C/NPU model.
-   - examples: RMSE, MAE, cosine similarity.
-
-Cross accuracy is not the same as dataset classification accuracy.
-
-For the previous b28 runs:
-
-| Target | Cross RMSE | Cross MAE | Cross cosine |
+| Target | Weights | Activations | Model complexity |
 |---|---:|---:|---:|
-| U5 CPU | 0.012860439 | 0.002789447 | 0.999996 |
-| N6 CPU | 0.012860439 | 0.002789447 | 0.999996 |
-| N6 Neural-ART | 0.048514392 | 0.026446799 | 0.999937 |
+| STM32U5 CPU | 598.68 KiB | 52.60 KiB | 64,156,644 MACC |
+| STM32N6 CPU | 598.68 KiB | 52.35 KiB | 64,156,644 MACC |
+| STM32N6 Neural-ART | 595.16 KiB | 80.39 KiB | approximately 64.2 MMACC |
 
-Even though Neural-ART has slightly larger numerical differences, the label accuracy on the 1800-sample validation pack stayed 93.00%.
+The N6 Neural-ART report places total model memory at approximately 675.55 KiB. The b36 model is memory-feasible on both boards; the principal U5 limitation is inference latency.
 
-## Older Compact Result
+## Why The N6 CPU Is Faster
 
-The compact log-mel model is still useful as a speed/size reference:
+The CPU-only comparison is mostly explained by clock frequency and core class:
 
-| Model | Target | Mode | Accuracy | Latency | Weights | Activations | MACC |
-|---|---|---:|---:|---:|---:|---:|---:|
-| compact | STM32U5 | CPU | 78.22% | 32.800 ms | 58.43 KiB | 17.96 KiB | 2,733,612 |
-| compact | STM32N6 | CPU | 78.22% | 6.127 ms | 58.43 KiB | 14.38 KiB | 2,733,612 |
-| compact | STM32N6 | Neural-ART | 78.44% | 0.651 ms | 58.43 KiB | 15.24 KiB | 2,733,612 |
+| Target | Measured cycles | Latency | Effective clock |
+|---|---:|---:|---:|
+| STM32U5 CPU | 97,186,139 | 607.413 ms | approximately 160 MHz |
+| STM32N6 CPU | 116,676,655 | 194.461 ms | approximately 600 MHz |
 
-The compact model established the low-memory, low-latency end of the design space. The later b28 and b36 models deliberately trade more computation and storage for substantially higher accuracy.
+The N6 CPU uses more cycles for this generated implementation but completes them at a much higher clock rate on a Cortex-M55. Dedicated Neural-ART acceleration provides the larger architectural gain, reducing the same b36 inference from 194.461 ms to 6.229 ms on the N6.
+
+## Earlier Operating Points
+
+The b28 model established a smaller high-accuracy operating point:
+
+| Target | Execution path | Accuracy | Latency | Weights | Activations |
+|---|---|---:|---:|---:|---:|
+| STM32U5 | CPU | 93.00% | 373.354 ms | 363.73 KiB | 42.02 KiB |
+| STM32N6 | CPU | 93.00% | 106.120 ms | 363.73 KiB | 40.71 KiB |
+| STM32N6 | Neural-ART | 93.00% | 3.821 ms | 360.98 KiB | 53.59 KiB |
+
+The compact model established the low-memory, low-latency end of the design space:
+
+| Target | Execution path | Accuracy | Latency | Weights | Activations |
+|---|---|---:|---:|---:|---:|
+| STM32U5 | CPU | 78.22% | 32.800 ms | 58.43 KiB | 17.96 KiB |
+| STM32N6 | CPU | 78.22% | 6.127 ms | 58.43 KiB | 14.38 KiB |
+| STM32N6 | Neural-ART | 78.44% | 0.651 ms | 58.43 KiB | 15.24 KiB |
+
+These are different operating points rather than failed versions of b36. Together they quantify the trade-off between vocabulary accuracy, model size, and target latency.
+
+## Cross Accuracy And Classification Accuracy
+
+STM32Cube.AI cross accuracy compares generated target tensors with reference model tensors using RMSE, MAE, and cosine similarity. It does not measure correctness against dataset labels.
+
+For b28, the CPU paths produced identical saved outputs and a cosine similarity of 0.999996 against the reference. Neural-ART produced slightly larger numerical differences with a cosine similarity of 0.999937, while top-1 label accuracy remained 93.00%.
+
+The classification figures in this document were calculated separately by applying `argmax` to saved board outputs and comparing them with the expected labels.

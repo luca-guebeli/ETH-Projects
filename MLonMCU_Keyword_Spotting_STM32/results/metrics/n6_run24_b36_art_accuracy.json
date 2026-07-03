@@ -1,5 +1,5 @@
 {
-  "outputs": "C:\\Users\\lucag\\.stm32cubeaistudio\\workspace\\KWS_MLonMCU_N6\\.ai\\run\\run-24\\.ai\\st_ai_output\\network_val_io.npz",
+  "outputs": "ai_studio\\n6_run24_neural_art\\network_val_io.npz",
   "labels": "mcu\\validation_sets\\kws_sc35_n6_logmel_accuracy_b36_balanced_50_per_class\\kws_test_labels.npy",
   "available_keys": [
     "m_inputs_1",

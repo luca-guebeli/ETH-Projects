@@ -14,10 +14,9 @@ __pycache__/
 venv/
 
 # ML datasets, caches, and training intermediates
-**/data/raw/*
-**/data/processed/*
-!**/data/raw/.gitkeep
-!**/data/processed/.gitkeep
+**/data/raw/
+**/data/processed/
+mcu/validation_sets/
 **/models/float/
 **/checkpoints/
 **/feature_cache/

@@ -28,8 +28,9 @@ Before flashing external flash on the N6:
 - Set `BOOT1=1`
 - Power-cycle or reset the board
 
-```powershell
-cd C:\Users\lucag\MLonMCU\Project
+From the repository root:
+
+`powershell
 .\scripts\flash_n6_mic_smoke_test.ps1
 ```
 

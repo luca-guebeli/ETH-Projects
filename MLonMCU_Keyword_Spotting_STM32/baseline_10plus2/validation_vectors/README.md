@@ -1,14 +1,12 @@
 # Balanced 100-Per-Class Validation Set
 
-Use this set for the next board-side validation run.
+This directory contains the quantized validation set used for the stronger 10+2 baseline board comparison.
 
 ## Contents
 
-- `kws_test_inputs_int8.npy`: input file for STM32Cube AI Studio
-- `kws_test_labels.npy`: expected class IDs for offline scoring
-- `kws_test_vectors_int8.npz`: inputs, labels, and source indices in one file
-- `kws_test_inputs_int8_flat.csv`: flattened fallback format
-- `kws_test_vectors.h`: C header, mainly for firmware-side experiments, not needed for Cube AI Studio validation
+- `kws_test_inputs_int8.npy`: input tensor for STM32Cube.AI Studio.
+- `kws_test_labels.npy`: expected class IDs for offline scoring.
+- `kws_test_vectors_int8.npz`: inputs, labels, and source indices in one archive.
 
 ## Shape
 
@@ -18,29 +16,27 @@ labels: (1200,), int32
 class balance: 100 samples per class
 ```
 
-## Cube AI Studio Setup
-
-Set:
+## STM32Cube.AI Studio setup
 
 ```text
 Input data: My data
-Input file: mcu/validation_sets/balanced_100_per_class/kws_test_inputs_int8.npy
+Input file: baseline_10plus2/validation_vectors/kws_test_inputs_int8.npy
 Output data: No data
 Mode: On target
 ```
 
-Run this on:
+The same input set was evaluated on STM32U5 CPU, STM32N6 CPU, and STM32N6 Neural-ART.
 
-1. STM32U5
-2. STM32N6 CPU-only
-3. STM32N6 Neural-ART
+## Score a saved target output
 
-## Score A Saved Cube Output
-
-After Cube AI Studio creates `network_val_io.npz`, evaluate it with:
+After STM32Cube.AI Studio creates `network_val_io.npz`, run from the repository root:
 
 ```powershell
-C:\Users\lucag\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe scripts\evaluate_cube_outputs.py --outputs <path-to-network_val_io.npz> --labels mcu\validation_sets\balanced_100_per_class\kws_test_labels.npy --out-json results\metrics\<run-name>_balanced100_accuracy.json --out-confusion-csv results\metrics\<run-name>_balanced100_confusion.csv
+python scripts/evaluate_cube_outputs.py `
+  --outputs <path-to-network_val_io.npz> `
+  --labels baseline_10plus2/validation_vectors/kws_test_labels.npy `
+  --out-json baseline_10plus2/board_results/<run-name>_accuracy.json `
+  --out-confusion-csv baseline_10plus2/board_results/<run-name>_confusion.csv
 ```
 
-The script uses `c_outputs_1` by default and computes argmax classification accuracy.
+The evaluator uses `c_outputs_1` by default and computes top-1 classification accuracy.

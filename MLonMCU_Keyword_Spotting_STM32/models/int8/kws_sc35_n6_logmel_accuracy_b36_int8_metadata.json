@@ -1,6 +1,6 @@
 {
   "exp_name": "kws_sc35_n6_logmel_accuracy_b36",
-  "tflite_path": "/workspace/Project/models/int8/kws_sc35_n6_logmel_accuracy_b36_int8.tflite",
+  "tflite_path": "models/int8/kws_sc35_n6_logmel_accuracy_b36_int8.tflite",
   "size_bytes": 641224,
   "class_labels": [
     "yes",

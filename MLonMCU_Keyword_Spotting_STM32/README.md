@@ -32,6 +32,7 @@ Clock configuration used in the reports:
 src/                 TensorFlow dataset, feature, model, training and export code
 notebooks/           Main training and quantization experiment notebooks
 models/int8/         Final deployable b36 TFLite model and metadata
+data/                Dataset location and cache instructions; contents are excluded
 baseline_10plus2/     Initial 10-command + unknown + silence MFCC baseline
 ai_studio/            Curated final and baseline STM32Cube.AI run artifacts
 scripts/             Evaluation, evidence, validation-vector and board scripts
@@ -40,6 +41,7 @@ firmware/n6/         N6 application/FSBL sources and Cube configuration
 results/             Final model, board-validation and live-demo evidence
 docs/                Technical project documentation and measured results
 environment/docker/  Reproducible TensorFlow/Jupyter environment
+submission/          Final presentation and recorded demo package
 ```
 
 Generated STM32 vendor libraries, IDE build directories, feature caches and the raw dataset are intentionally excluded.
@@ -120,6 +122,8 @@ python scripts/generate_test_vectors.py `
 ```
 
 Use the generated NumPy inputs as **My data** in STM32Cube.AI Studio validation. The labels and metadata allow exported outputs to be evaluated with `scripts/evaluate_cube_outputs.py`.
+
+The generator creates the requested output directory automatically. Generated validation vectors are not tracked in the repository.
 
 ## STM32 firmware
 
