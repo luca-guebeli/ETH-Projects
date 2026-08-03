@@ -1,0 +1,16 @@
+true,predicted,count
+unknown,go,68
+down,unknown,48
+yes,unknown,45
+up,unknown,41
+down,go,40
+stop,up,34
+go,unknown,34
+no,go,33
+unknown,right,32
+stop,unknown,32
+down,no,30
+off,unknown,27
+silence,unknown,26
+left,unknown,26
+off,up,23

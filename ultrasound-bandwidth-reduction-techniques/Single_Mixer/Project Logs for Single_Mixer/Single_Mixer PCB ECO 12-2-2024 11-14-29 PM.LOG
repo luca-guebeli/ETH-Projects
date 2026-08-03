@@ -1,0 +1,8 @@
+Change Component Designator: OldDesignator=-5V NewDesignator=D3
+Change Component Designator: OldDesignator=3V3 NewDesignator=D2
+Change Component Designator: OldDesignator=5V NewDesignator=D1
+Add Component: Footprint Not Found CDFN4_2P5X2_MCH
+Add Pin To Net: Unknown Pin: Pin U4-1
+Add Pin To Net: Unknown Pin: Pin U4-2
+Add Pin To Net: Unknown Pin: Pin U4-3
+Add Pin To Net: Unknown Pin: Pin U4-4

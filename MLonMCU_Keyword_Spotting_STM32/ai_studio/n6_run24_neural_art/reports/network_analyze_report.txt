@@ -1,0 +1,125 @@
+ST Edge AI Core v4.0.0-20500 359356bb0
+Created date          : 2026-05-28 15:26:05
+Parameters            : analyze --model C:\Users\lucag\MLonMCU\Project\mcu\stm32n6\kws_sc35_n6_logmel_accuracy_b36_int8.tflite --valinput C:\Users\lucag\MLonMCU\Project\mcu\validation_sets\kws_sc35_n6_logmel_accuracy_b36_balanced_50_per_class\kws_test_inputs_int8.npy --mode target --name network --verbosity 1 --c-api st-ai --st-neural-art user_profile@C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\profile-neural-art.json --target stm32n6 --workspace C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\st_ai_ws --output C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\st_ai_output
+
+Model name - kws_sc35_n6_logmel_accuracy_b36_int8
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+m_id   layer (original)                    oshape                  param/size                macc                     connected to 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+0      serving_default_input_10 ()         [b:1,h:49,w:40,c:1]                                                                     
+       conv2d_0 (CONV_2D)                  [b:1,h:49,w:20,c:36]    360/468                317,556         serving_default_input_10 
+       nl_0_nl (CONV_2D)                   [b:1,h:49,w:20,c:36]                            35,280                         conv2d_0 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+1      conv2d_1 (CONV_2D)                  [b:1,h:49,w:20,c:36]    11,700/11,808       11,430,756                          nl_0_nl 
+       nl_1_nl (CONV_2D)                   [b:1,h:49,w:20,c:36]                            35,280                         conv2d_1 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+2      conv2d_2 (CONV_2D)                  [b:1,h:25,w:10,c:72]    23,400/23,616        5,832,072                          nl_1_nl 
+       nl_2_nl (CONV_2D)                   [b:1,h:25,w:10,c:72]                            18,000                         conv2d_2 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+3      conv2d_3 (CONV_2D)                  [b:1,h:25,w:10,c:72]    46,728/46,944       11,664,072                          nl_2_nl 
+       nl_3_nl (CONV_2D)                   [b:1,h:25,w:10,c:72]                            18,000                         conv2d_3 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+4      conv2d_4 (CONV_2D)                  [b:1,h:13,w:10,c:108]   70,092/70,416        9,098,028                          nl_3_nl 
+       nl_4_nl (CONV_2D)                   [b:1,h:13,w:10,c:108]                           14,040                         conv2d_4 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+5      conv2d_5 (CONV_2D)                  [b:1,h:13,w:10,c:108]   105,084/105,408     13,646,988                          nl_4_nl 
+       nl_5_nl (CONV_2D)                   [b:1,h:13,w:10,c:108]                           14,040                         conv2d_5 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+6      conv2d_6 (CONV_2D)                  [b:1,h:7,w:5,c:144]     140,112/140,544      4,899,024                          nl_5_nl 
+       nl_6_nl (CONV_2D)                   [b:1,h:7,w:5,c:144]                              5,040                         conv2d_6 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+7      conv2d_7 (CONV_2D)                  [b:1,h:7,w:5,c:144]     186,768/187,200      6,531,984                          nl_6_nl 
+       nl_7_nl (CONV_2D)                   [b:1,h:7,w:5,c:144]                              5,040                         conv2d_7 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+8      conv2d_8 (CONV_2D)                  [b:1,h:7,w:5,c:144]     20,880/21,312          725,904                          nl_7_nl 
+       nl_8_nl (CONV_2D)                   [b:1,h:7,w:5,c:144]                              5,040                         conv2d_8 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+9      pool_9 (MEAN)                       [b:1,h:1,w:1,c:144]                              5,040                          nl_8_nl 
+       reshape_9_reshape (MEAN)            [b:1,c:144]                                                                      pool_9 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+10     kws_n6_logmel_accu..its_MatMul ()   [b:36,c:144]            5,184/5,184                                                     
+       kws_n6_logmel_accu..VariableOp ()   [b:36]                  36/144                                                          
+       gemm_10 (FULLY_CONNECTED)           [b:1,c:36]                                       5,220                reshape_9_reshape 
+                                                                                                    kws_n6_logmel_accu..its_MatMul 
+                                                                                                    kws_n6_logmel_accu..VariableOp 
+------ ----------------------------------- ----------------------- ----------------- ------------ -------------------------------- 
+model: macc=64,306,404 weights=613,044 activations=-- io=--
+
+
+
+
+
+Compilation details
+------------------------------------------------------------------------------------
+Compiler version: 1.1.3-262
+Compiler arguments:  -i C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\st_ai_output\kws_sc35_n6_logmel_accuracy_b36_int8_OE_3_3_1.onnx --json-quant-file C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\st_ai_output\kws_sc35_n6_logmel_accuracy_b36_int8_OE_3_3_1_Q.json -g network.c --load-mdesc C:\ST\STEdgeAI\4.0\Utilities\configs\stm32n6.mdesc --load-mpool C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\memory_pool.mpool --load-cdesc C:\ST\STEdgeAI\4.0\Utilities\configs\cortex-m55.cdesc --save-mpool-file C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\st_ai_ws\neural_art__network\memory_pool.mpool --out-dir-prefix C:\Users\lucag\.stm32cubeaistudio\workspace\KWS_MLonMCU_N6\.ai\run\run-24\.ai\st_ai_ws\neural_art__network/ --network-name network --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --enable-epoch-controller --output-info-file c_info.json --generate-stai
+====================================================================================
+
+Memory usage information  (input/output buffers are included in activations)
+------------------------------------------------------------------------------------
+	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM2    [0x34100000 - 0x34200000]:          0  B /      1.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM3    [0x34200000 - 0x34270000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM4    [0x34270000 - 0x342E0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM5    [0x342E0000 - 0x34350000]:     80.391 kB /    448.000 kB  ( 17.94 % used) -- weights:          0  B (  0.00 % used)  activations:     80.391 kB ( 17.94 % used)
+	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71000000 - 0x78000000]:    595.160 kB /    112.000 MB  (  0.52 % used) -- weights:    595.160 kB (  0.52 % used)  activations:          0  B (  0.00 % used)
+	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+---
+Total:                                           675.551 kB                                  -- weights:    595.160 kB                  activations:     80.391 kB                   
+====================================================================================
+
+
+Used memory ranges
+------------------------------------------------------------------------------------
+	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x342F4190
+	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x71094CB0
+====================================================================================
+
+Epochs details
+------------------------------------------------------------------------------------
+Total number of epochs                               11
+>> pure software (SW) epochs                          0
+>> hybrid epochs (using both software and hardware)   0
+>> pure hardware (HW or EC) epochs                   11  (implemented in 1 epoch controller blobs/meta epochs)
+---
++-------------------+------+---------+
+| epoch ID          | Type | Details |
++-------------------+------+---------+
+| epochs    2 -> 12 |  EC  |         |
++-------------------+------+---------+
+==================================================================================== 
+ Requested memory size by section - "stm32n6npu" target
+ ------------------------------- ------- ----------- ------ --------- 
+ module                             text      rodata   data       bss 
+ ------------------------------- ------- ----------- ------ --------- 
+ network_atonbuf.xSPI2.o               0     609,448      0         0 
+ EC Blobs                              2      23,168      0    23,040 
+ network.o                           124       6,502      0         0 
+ stai_network.o                        0           0      0         0 
+ NetworkRuntime1200_CM55_GCC.a         0           0      0         0 
+ lib (toolchain)*                      0           0      0         0 
+ ll atonn runtime                  3,096         349      0        13 
+ ------------------------------- ------- ----------- ------ --------- 
+ RT total**                        3,222     639,467      0    23,053 
+ ------------------------------- ------- ----------- ------ --------- 
+ weights                               0     609,444      0         0 
+ activations                           0           0      0    82,320 
+ io                                    0           0      0         0 
+ ------------------------------- ------- ----------- ------ --------- 
+ TOTAL                             3,222   1,248,911      0   105,373 
+ ------------------------------- ------- ----------- ------ --------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32n6npu" target
+  ---------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)       % 
+  ---------------------------------------------------
+  RT total        642,689   51.3%     23,053   21.9% 
+  ---------------------------------------------------
+  TOTAL         1,252,133            105,373         
+  ---------------------------------------------------
+  *  rt/total
+

@@ -1,0 +1,76 @@
+{
+  "outputs": "C:\\Users\\lucag\\.stm32cubeaistudio\\workspace\\KWS_MLonMCU_N6\\.ai\\run\\run-4\\.ai\\st_ai_output\\network_val_io.npz",
+  "labels": "mcu\\validation_sets\\balanced_100_per_class\\kws_test_labels.npy",
+  "available_keys": [
+    "m_inputs_1",
+    "m_outputs_1",
+    "c_inputs_1",
+    "c_outputs_1"
+  ],
+  "used_output_key": "c_outputs_1",
+  "samples": 1200,
+  "correct": 1005,
+  "accuracy": 0.8375,
+  "per_class": {
+    "yes": {
+      "correct": 80,
+      "total": 100,
+      "accuracy": 0.8
+    },
+    "no": {
+      "correct": 75,
+      "total": 100,
+      "accuracy": 0.75
+    },
+    "up": {
+      "correct": 84,
+      "total": 100,
+      "accuracy": 0.84
+    },
+    "down": {
+      "correct": 73,
+      "total": 100,
+      "accuracy": 0.73
+    },
+    "left": {
+      "correct": 85,
+      "total": 100,
+      "accuracy": 0.85
+    },
+    "right": {
+      "correct": 92,
+      "total": 100,
+      "accuracy": 0.92
+    },
+    "on": {
+      "correct": 92,
+      "total": 100,
+      "accuracy": 0.92
+    },
+    "off": {
+      "correct": 77,
+      "total": 100,
+      "accuracy": 0.77
+    },
+    "stop": {
+      "correct": 83,
+      "total": 100,
+      "accuracy": 0.83
+    },
+    "go": {
+      "correct": 82,
+      "total": 100,
+      "accuracy": 0.82
+    },
+    "unknown": {
+      "correct": 93,
+      "total": 100,
+      "accuracy": 0.93
+    },
+    "silence": {
+      "correct": 89,
+      "total": 100,
+      "accuracy": 0.89
+    }
+  }
+}

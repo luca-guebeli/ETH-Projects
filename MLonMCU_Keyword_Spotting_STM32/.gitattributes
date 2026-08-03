@@ -1,0 +1,27 @@
+* text=auto
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# Source and documentation
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.ipynb text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.ps1 text eol=lf
+*.stai text eol=lf
+*.ioc text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary models, arrays, and documents
+*.tflite binary
+*.h5 binary
+*.npy binary
+*.npz binary
+*.pptx binary
+*.pdf binary
+*.zip binary

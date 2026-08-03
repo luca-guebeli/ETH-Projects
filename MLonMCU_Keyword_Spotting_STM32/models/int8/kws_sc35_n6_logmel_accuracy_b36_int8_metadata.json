@@ -1,0 +1,66 @@
+{
+  "exp_name": "kws_sc35_n6_logmel_accuracy_b36",
+  "tflite_path": "models/int8/kws_sc35_n6_logmel_accuracy_b36_int8.tflite",
+  "size_bytes": 641224,
+  "class_labels": [
+    "yes",
+    "no",
+    "up",
+    "down",
+    "left",
+    "right",
+    "on",
+    "off",
+    "stop",
+    "go",
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "bed",
+    "bird",
+    "cat",
+    "dog",
+    "happy",
+    "house",
+    "marvin",
+    "sheila",
+    "tree",
+    "wow",
+    "backward",
+    "forward",
+    "follow",
+    "learn",
+    "visual",
+    "silence"
+  ],
+  "num_classes": 36,
+  "input": {
+    "name": "serving_default_input_1:0",
+    "shape": [
+      1,
+      49,
+      40,
+      1
+    ],
+    "dtype": "<class 'numpy.int8'>",
+    "scale": 0.027451759204268456,
+    "zero_point": -14
+  },
+  "output": {
+    "name": "StatefulPartitionedCall:0",
+    "shape": [
+      1,
+      36
+    ],
+    "dtype": "<class 'numpy.int8'>",
+    "scale": 0.040261153131723404,
+    "zero_point": 22
+  }
+}

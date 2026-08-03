@@ -1,0 +1,5 @@
+Removed Pin From Net: NetName=NetJ1_1 Pin=J5-2
+Removed Pin From Net: NetName=NetJ1_1 Pin=J5-2
+Added Component: Designator=J5(Header_2_M)
+Added Pin To Net: NetName=+5V Pin=J5-1
+Added Pin To Net: NetName=NetJ1_1 Pin=J5-2

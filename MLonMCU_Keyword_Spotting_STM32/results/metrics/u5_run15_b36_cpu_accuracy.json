@@ -1,0 +1,234 @@
+{
+  "outputs": "ai_studio\\shared\\final_b36_cpu_network_val_io.npz",
+  "labels": "mcu\\validation_sets\\kws_sc35_n6_logmel_accuracy_b36_balanced_50_per_class\\kws_test_labels.npy",
+  "available_keys": [
+    "m_inputs_1",
+    "m_outputs_1",
+    "c_inputs_1",
+    "c_outputs_1"
+  ],
+  "used_output_key": "c_outputs_1",
+  "class_labels": [
+    "yes",
+    "no",
+    "up",
+    "down",
+    "left",
+    "right",
+    "on",
+    "off",
+    "stop",
+    "go",
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "bed",
+    "bird",
+    "cat",
+    "dog",
+    "happy",
+    "house",
+    "marvin",
+    "sheila",
+    "tree",
+    "wow",
+    "backward",
+    "forward",
+    "follow",
+    "learn",
+    "visual",
+    "silence"
+  ],
+  "samples": 1800,
+  "correct": 1698,
+  "accuracy": 0.9433333333333334,
+  "per_class": {
+    "yes": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "no": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "up": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "down": {
+      "correct": 45,
+      "total": 50,
+      "accuracy": 0.9
+    },
+    "left": {
+      "correct": 45,
+      "total": 50,
+      "accuracy": 0.9
+    },
+    "right": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": 0.98
+    },
+    "on": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": 0.98
+    },
+    "off": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "stop": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "go": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "zero": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "one": {
+      "correct": 42,
+      "total": 50,
+      "accuracy": 0.84
+    },
+    "two": {
+      "correct": 46,
+      "total": 50,
+      "accuracy": 0.92
+    },
+    "three": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "four": {
+      "correct": 44,
+      "total": 50,
+      "accuracy": 0.88
+    },
+    "five": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": 0.98
+    },
+    "six": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": 0.98
+    },
+    "seven": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "eight": {
+      "correct": 50,
+      "total": 50,
+      "accuracy": 1.0
+    },
+    "nine": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "bed": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "bird": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "cat": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "dog": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "happy": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "house": {
+      "correct": 44,
+      "total": 50,
+      "accuracy": 0.88
+    },
+    "marvin": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": 0.98
+    },
+    "sheila": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "tree": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "wow": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "backward": {
+      "correct": 50,
+      "total": 50,
+      "accuracy": 1.0
+    },
+    "forward": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": 0.96
+    },
+    "follow": {
+      "correct": 41,
+      "total": 50,
+      "accuracy": 0.82
+    },
+    "learn": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": 0.98
+    },
+    "visual": {
+      "correct": 47,
+      "total": 50,
+      "accuracy": 0.94
+    },
+    "silence": {
+      "correct": 50,
+      "total": 50,
+      "accuracy": 1.0
+    }
+  }
+}

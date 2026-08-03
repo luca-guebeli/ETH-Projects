@@ -1,0 +1,12 @@
+{
+  "experiment_id": "exp_001_baseline",
+  "target": "STM32U5",
+  "model_size_bytes": 9360,
+  "tensor_arena_bytes": null,
+  "preprocessing_latency_ms": null,
+  "inference_latency_ms": null,
+  "total_latency_ms": null,
+  "flash_usage_bytes": null,
+  "ram_usage_bytes": null,
+  "notes": "Fill these values after running on the STM32 board."
+}

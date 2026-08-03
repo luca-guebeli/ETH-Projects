@@ -1,0 +1,22 @@
+{
+  "toolchain": "STM32CubeIDE",
+  "variant": "Validation",
+  "fromMx": false,
+  "isGenerated": true,
+  "name": "run-23",
+  "createdAt": 1777554495676,
+  "lastModified": 1779972944419,
+  "lastAccessed": 1779972944418,
+  "path": "C:\\Users\\lucag\\.stm32cubeaistudio\\workspace\\KWS_MLonMCU_N6",
+  "board": "NUCLEO-N657X0-Q",
+  "mcu": "STM32N657X0H3Q",
+  "type": "BYOM",
+  "context": "Appli",
+  "contextProject": "FullSecure",
+  "lastGenerationRunId": "run-15",
+  "uartInstance": {
+    "usart": "LPUART1",
+    "txpin": "PE5",
+    "rxpin": "PE6"
+  }
+}

@@ -1,0 +1,17 @@
+services:
+  tf-notebook:
+    build:
+      context: .
+      args:
+        NB_USER: "mlonmcu_env"
+        NB_UID: "${UID:-1000}"
+    image: tf-notebook:cpu
+    container_name: tf-notebook
+    environment:
+      - TZ=Europe/Zurich
+    ports:
+      - "8888:8888"
+    volumes:
+      - ../..:/workspace/Project
+    restart: unless-stopped
+

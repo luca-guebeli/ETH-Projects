@@ -1,0 +1,44 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Python and notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+
+# ML datasets, caches, and training intermediates
+**/data/raw/
+**/data/processed/
+mcu/validation_sets/
+**/models/float/
+**/checkpoints/
+**/feature_cache/
+
+# STM32 generated/build output
+**/.ai/
+**/Debug/
+**/Release/
+**/.settings/
+**/*.elf
+**/*.bin
+**/*.hex
+**/*.map
+**/*.o
+**/*.d
+
+# Local logs and temporary output
+**/*.log
+**/.codex*/
+**/outputs/
+**/scratch/
+
+
+# Locally regenerated STM32CubeIDE projects
+workspace/
