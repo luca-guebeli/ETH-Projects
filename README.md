@@ -9,6 +9,7 @@ Electrical Engineering studies at ETH Zürich.
 - Signal Processing
 - Machine Learning
 - Hardware Design
+- Control Systems
 
 ## Projects
 
@@ -40,3 +41,14 @@ Technologies:
 - Embedded audio preprocessing
 
 [Project code, firmware and results](MLonMCU_Keyword_Spotting_STM32/README.md)
+
+### Rocket Lander MPC
+Model Predictive Control for autonomous rocket landing in a physics-based 2D simulator, validated against 17 stress-test scenarios including wind, moving barge, actuator failures, and off-nominal vehicle parameters.
+
+Technologies:
+- Model Predictive Control (MPC)
+- Convex optimization (CVXPY)
+- Python and Gym-style simulation
+- Robust control and stress testing
+
+[Project code, notebook and results](rocket-lander-mpc/)
